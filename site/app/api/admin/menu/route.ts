@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/admin-auth";
-import { getMenuCategories, getMenuDb } from "@/lib/menu-store";
+import { ensureMenuSeeded, getMenuCategories, getMenuDb } from "@/lib/menu-store";
 import type { MenuGroup } from "@/lib/menu-data";
 
 type AdminAction =
@@ -27,6 +27,7 @@ export async function POST(request: NextRequest) {
   if (!body) return NextResponse.json({ error: "Data tidak valid." }, { status: 400 });
 
   const database = getMenuDb();
+  await ensureMenuSeeded(database);
   const now = Date.now();
 
   if (body.action === "saveCategory") {
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
     const descriptionEn = clean(body.product.descriptionEn);
     const categoryId = clean(body.product.categoryId);
     const price = Number(body.product.price);
-    if (!nameId || !nameEn || !descriptionId || !descriptionEn || !categoryId || !Number.isFinite(price) || price < 0) return NextResponse.json({ error: "Lengkapi semua data produk." }, { status: 400 });
+    if (!nameId || !nameEn || !categoryId || !Number.isFinite(price) || price < 0) return NextResponse.json({ error: "Lengkapi semua data produk." }, { status: 400 });
     const id = clean(body.product.id) || `product-${crypto.randomUUID()}`;
     const existing = await database.prepare("SELECT sort_order FROM menu_products WHERE id = ?").bind(id).first<{ sort_order: number }>();
     const nextOrder = existing?.sort_order ?? Number((await database.prepare("SELECT COALESCE(MAX(sort_order), -1) + 1 AS value FROM menu_products WHERE category_id = ?").bind(categoryId).first<{ value: number }>())?.value ?? 0);

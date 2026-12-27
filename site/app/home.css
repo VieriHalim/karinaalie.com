@@ -115,7 +115,7 @@
 [data-theme="dark"] .collection { background-color:#310709; }
 .collection .chapter-copy h2,.banquet .chapter-copy h2 { color:var(--ivory); }
 .collection .prose,.banquet .prose { color:#ffeeda; }
-.collection .cta { margin-top:32px; }
+.collection .cta { margin-top:26px; }
 .tasting { display:flex; gap:clamp(10px,1.3vw,25px); align-items:center; justify-content:center; }
 .taste { flex:1; max-width:320px; text-align:center; display:grid; gap:22px; position:relative; align-self:start; }
 .taste:nth-child(2) { margin-top:11%; }

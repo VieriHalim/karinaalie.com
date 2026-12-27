@@ -6,15 +6,16 @@ import {
   Credits, Emblem, MenuLink, Steamer, TopBar, HomeLink,
   useGlassMarker, useMenu, useRestaurant, type Language,
 } from "@/components/restaurant";
+import { OrderLinks } from "@/components/order-links";
 import { copy } from "@/lib/home-copy";
 import { categoryPhoto, useFallback } from "@/lib/food-photos";
 
 const sections = ["home", "heritage", "collection", "kitchen", "experience"];
 const icons = [House, ScrollText, Soup, ChefHat, LampCeiling];
 const treats = [
-  { name: { id: "Xiao Long Bao", en: "Xiao Long Bao" }, image: "xiao-long-bao", category: "dim-sum" },
-  { name: { id: "Bebek Panggang", en: "Roast Duck" }, image: "duck", category: "roast" },
-  { name: { id: "Mi Goreng Seafood", en: "Seafood Noodles" }, image: "noodles", category: "noodle" },
+  { name: { id: "Udang Saus Padang", en: "Prawns in Padang Sauce" }, image: "prawns", category: "shrimp" },
+  { name: { id: "Ayam Goreng Mentega", en: "Butter Fried Chicken" }, image: "butter-chicken", category: "chicken" },
+  { name: { id: "Mie Goreng Seafood", en: "Seafood Noodles" }, image: "noodles", category: "noodle" },
 ];
 
 function Intro() {
@@ -149,7 +150,7 @@ function Hero({ language, onStory }: { language: Language; onStory: () => void }
             {treats.map((item, i) =>
               <button key={item.image} type="button" onClick={() => setDish(i)} aria-pressed={dish === i}
                 title={item.name[language]} aria-label={item.name[language]}>
-                <img src={i === 0 ? "/xiao-long-bao-small.webp" : "/food/" + item.category + ".webp"} alt="" />
+                <img src={"/food/" + item.category + ".webp"} alt="" />
               </button>
             )}
           </div>
@@ -177,12 +178,13 @@ function Collection({ language }: { language: Language }) {
         <h2 id="collection-title">{t.menuTitle}</h2>
         <p className="prose">{t.menuBody}</p>
         <MenuLink><Steamer />{t.menuCta}</MenuLink>
+        <OrderLinks language={language} />
       </div>
       <div className="tasting" data-appear>
         {selection?.length ? selection.map(item =>
           <MenuLink key={item.id} category={item.id} className="taste">
             <div><img loading="lazy" src={categoryPhoto(item)} alt="" onError={useFallback} /></div>
-            <span>{language === "id" ? item.idName : item.enName}</span>
+            <span>{(language === "id" ? item.idName : item.enName).replaceAll("/", " / ")}</span>
           </MenuLink>
         ) : <img loading="lazy" src="/feast.webp" alt="" className="tasting-fallback" />}
       </div>
@@ -242,6 +244,7 @@ export default function Home() {
             <blockquote>“{t.closing}”</blockquote>
             <p>{t.footer}</p>
             <MenuLink><Steamer />{t.menuCta}</MenuLink>
+            <OrderLinks language={language} />
           </div>
         </section>
       </main>

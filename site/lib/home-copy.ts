@@ -21,7 +21,7 @@ export const copy = {
     footer: "Cita rasa Tionghoa autentik sejak 1992.",
     menuKicker: "Katalog hidangan Karina Alie",
     menuTitle: "Temukan rasa untuk setiap kesempatan.",
-    menuBody: "Temukan seluruh pilihan hidangan kami—lengkap dengan kategori, harga, dan deskripsi—dalam satu katalog yang mudah dijelajahi.",
+    menuBody: "Lihat pilihan hidangan dan harganya di katalog. Pesan melalui GoFood atau kunjungi kami di Grab Dine Out.",
     menuCta: "Jelajahi menu kami",
   },
   en: {
@@ -46,7 +46,7 @@ export const copy = {
     footer: "Authentic Chinese flavors since 1992.",
     menuKicker: "The Karina Alie menu",
     menuTitle: "A flavor for every occasion.",
-    menuBody: "Discover our complete selection of dishes—with categories, prices, and descriptions—all in one easy-to-explore catalogue.",
+    menuBody: "Explore the menu and prices. Order on GoFood or find us on Grab Dine Out.",
     menuCta: "Explore our menu",
   },
 };

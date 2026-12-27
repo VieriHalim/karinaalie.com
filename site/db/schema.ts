@@ -10,6 +10,7 @@ export const menuCategories = sqliteTable("menu_categories", {
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
+  archivedAt: integer("archived_at"),
 });
 
 export const menuProducts = sqliteTable("menu_products", {
@@ -24,4 +25,11 @@ export const menuProducts = sqliteTable("menu_products", {
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
+  archivedAt: integer("archived_at"),
+});
+
+// A completed batch records its release here so later menu edits stay authoritative.
+export const menuReleases = sqliteTable("menu_releases", {
+  id: text("id").primaryKey(),
+  appliedAt: integer("applied_at").notNull(),
 });

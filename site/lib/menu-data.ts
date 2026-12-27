@@ -1,9 +1,11 @@
 export type MenuGroup = "meat" | "seafood" | "comfort";
 
+type Bilingual = { id: string; en: string };
+
 export type MenuProduct = {
   id: string;
-  name: { id: string; en: string };
-  description: { id: string; en: string };
+  name: Bilingual;
+  description: Bilingual;
   price: number;
   image?: string | null;
 };
@@ -18,116 +20,150 @@ export type MenuCategory = {
   products: MenuProduct[];
 };
 
-const product = (id: string, idName: string, enName: string, price: number, idDescription: string, enDescription: string): MenuProduct => ({
-  id,
-  name: { id: idName, en: enName },
-  description: { id: idDescription, en: enDescription },
-  price,
-});
+// Printed Karina Alie menu, one entry per printed price. No inferred ingredients.
+// Prices are stored as whole rupiah. Each slash-separated choice shares a price.
+type Entry = [name: string, price: number, english: string];
+
+function category(id: string, idName: string, enName: string, group: MenuGroup, rows: Entry[]): MenuCategory {
+  return {
+    id, idName, enName, group, image: "/food/" + id + ".webp", pos: "50%",
+    products: rows.map(([name, price, english], index) => ({
+      id: "ka-" + id + "-" + (index + 1), name: { id: name, en: english },
+      description: { id: "", en: "" }, price,
+    })),
+  };
+}
 
 export const initialMenuCategories: MenuCategory[] = [
-  {
-    id: "chicken", idName: "Hidangan Ayam", enName: "Chicken Dishes", group: "meat", image: "/menu-meat.png", pos: "65%",
-    products: [
-      product("kung-pao", "Ayam Kung Pao", "Kung Pao Chicken", 78000, "Ayam tumis lembut dengan kacang mete, cabai kering, dan saus gurih manis.", "Tender chicken wok-tossed with cashews, dried chili, and a savory-sweet glaze."),
-      product("lemon-chicken", "Ayam Saus Lemon", "Lemon Chicken", 74000, "Ayam renyah dengan saus lemon segar yang ringan dan harum.", "Crisp chicken finished with a bright, fragrant lemon sauce."),
-      product("canton-chicken", "Ayam Goreng Kanton", "Cantonese Crispy Chicken", 82000, "Ayam berbumbu dengan kulit garing dan daging yang tetap lembut.", "Seasoned chicken with crackling skin and tender, juicy meat."),
-    ],
-  },
-  {
-    id: "pork", idName: "Hidangan Babi", enName: "Pork Dishes", group: "meat", image: "/menu-meat.png", pos: "20%",
-    products: [
-      product("char-siu", "Char Siu Madu", "Honey Char Siu", 92000, "Irisan babi panggang berlapis madu dengan aroma rempah Kanton.", "Cantonese roast pork lacquered with honey and aromatic spices."),
-      product("sweet-sour-pork", "Babi Asam Manis", "Sweet & Sour Pork", 88000, "Babi renyah, paprika, dan nanas dalam saus asam manis seimbang.", "Crisp pork, peppers, and pineapple in a balanced sweet-and-sour sauce."),
-      product("crispy-belly", "Samcan Crispy", "Crispy Pork Belly", 96000, "Samcan panggang dengan kulit renyah dan lapisan daging yang lembut.", "Roasted pork belly with crisp skin and succulent layers."),
-    ],
-  },
-  {
-    id: "dim-sum", idName: "Dim Sum", enName: "Dim Sum", group: "meat", image: "/menu-meat.png", pos: "85%",
-    products: [
-      product("hargow", "Hakau Udang", "Har Gow", 48000, "Pangsit kukus berkulit tipis dengan isian udang segar.", "Delicate steamed dumplings filled with fresh, succulent prawns."),
-      product("siumai", "Siomay Kepiting", "Crab Siu Mai", 52000, "Siomay kukus berisi udang, kepiting, dan bumbu lembut.", "Steamed siu mai with prawn, crab, and gentle seasoning."),
-      product("xiaolongbao", "Xiao Long Bao", "Xiao Long Bao", 56000, "Pangsit kukus berisi daging dan kaldu hangat yang kaya rasa.", "Steamed soup dumplings filled with savory pork and rich broth."),
-    ],
-  },
-  {
-    id: "roast", idName: "Pilihan Panggang", enName: "Roast Selection", group: "meat", image: "/menu-meat.png", pos: "45%",
-    products: [
-      product("roast-duck", "Bebek Panggang", "Cantonese Roast Duck", 168000, "Bebek panggang berkulit mengilap, disajikan dengan saus plum.", "Lacquered Cantonese roast duck served with fragrant plum sauce."),
-      product("honey-roast", "Ayam Panggang Madu", "Honey Roast Chicken", 118000, "Ayam panggang berlapis madu dengan aroma jahe dan bawang.", "Honey-glazed roast chicken scented with ginger and scallion."),
-      product("roast-combo", "Kombinasi Panggang", "Roast Combination", 188000, "Pilihan bebek, char siu, dan samcan untuk dinikmati bersama.", "A generous sharing selection of duck, char siu, and pork belly."),
-    ],
-  },
-  {
-    id: "porridge", idName: "Hidangan Bubur", enName: "Porridge Dishes", group: "comfort", image: "/menu-vegetable.png", pos: "75%",
-    products: [
-      product("chicken-congee", "Bubur Ayam Pitan", "Chicken & Century Egg Congee", 48000, "Bubur lembut dengan ayam, telur pitan, jahe, dan daun bawang.", "Silky congee with chicken, century egg, ginger, and scallion."),
-      product("seafood-congee", "Bubur Seafood", "Seafood Congee", 58000, "Bubur hangat dengan udang, ikan, dan cumi segar.", "Comforting rice porridge with prawn, fish, and tender squid."),
-      product("fish-congee", "Bubur Ikan", "Sliced Fish Congee", 52000, "Bubur gurih dengan irisan ikan, jahe muda, dan minyak wijen.", "Savory congee with sliced fish, young ginger, and sesame oil."),
-    ],
-  },
-  {
-    id: "squid", idName: "Hidangan Cumi", enName: "Squid Dishes", group: "seafood", image: "/menu-seafood.png", pos: "15%",
-    products: [
-      product("salt-pepper-squid", "Cumi Garam Cabai", "Salt & Pepper Squid", 82000, "Cumi renyah dengan bawang putih, cabai, dan garam rempah.", "Crisp squid tossed with garlic, chili, and aromatic seasoned salt."),
-      product("xo-squid", "Cumi Saus XO", "Squid in XO Sauce", 88000, "Cumi lembut ditumis dengan saus XO yang kaya dan harum.", "Tender squid wok-tossed in a deeply aromatic XO sauce."),
-      product("crispy-squid", "Cumi Goreng Tepung", "Crispy Fried Squid", 76000, "Cumi berbalut tepung tipis, garing di luar dan lembut di dalam.", "Lightly battered squid, crisp outside and tender within."),
-    ],
-  },
-  {
-    id: "noodle", idName: "Hidangan Mi", enName: "Noodle Dishes", group: "seafood", image: "/menu-seafood.png", pos: "80%",
-    products: [
-      product("birthday-noodle", "Mi Ulang Tahun", "Longevity Noodles", 72000, "Mi panjang tumis dengan ayam, udang, sayuran, dan telur puyuh.", "Long noodles with chicken, prawn, vegetables, and quail egg."),
-      product("seafood-noodle", "Mi Goreng Seafood", "Seafood Fried Noodles", 78000, "Mi wok hei dengan udang, cumi, ikan, dan sayuran segar.", "Wok-charred noodles with prawn, squid, fish, and vegetables."),
-      product("beef-gravy-noodle", "Mi Siram Sapi", "Beef Gravy Noodles", 82000, "Mi renyah disiram irisan sapi dan saus gurih kental.", "Crisp noodles topped with sliced beef and a savory silky gravy."),
-    ],
-  },
-  {
-    id: "rice", idName: "Hidangan Nasi", enName: "Rice Dishes", group: "comfort", image: "/menu-vegetable.png", pos: "55%",
-    products: [
-      product("yangzhou-rice", "Nasi Goreng Yangzhou", "Yangzhou Fried Rice", 68000, "Nasi goreng klasik dengan udang, char siu, telur, dan kacang polong.", "Classic fried rice with prawn, char siu, egg, and green peas."),
-      product("hainan-rice", "Nasi Hainan Ayam", "Hainanese Chicken Rice", 72000, "Nasi harum dengan ayam rebus lembut dan tiga saus pendamping.", "Fragrant rice with poached chicken and three traditional sauces."),
-      product("seafood-rice", "Nasi Siram Seafood", "Seafood Gravy Rice", 78000, "Nasi hangat dengan udang, ikan, cumi, dan saus gurih.", "Steamed rice topped with prawn, fish, squid, and savory gravy."),
-    ],
-  },
-  {
-    id: "fish", idName: "Hidangan Ikan", enName: "Fish Dishes", group: "seafood", image: "/menu-seafood.png", pos: "45%",
-    products: [
-      product("hk-steamed-fish", "Ikan Tim Hong Kong", "Hong Kong Steamed Fish", 138000, "Ikan segar dikukus dengan jahe, daun bawang, dan kecap aromatik.", "Fresh fish steamed with ginger, scallion, and aromatic soy."),
-      product("sweet-sour-fish", "Ikan Asam Manis", "Sweet & Sour Fish", 128000, "Ikan renyah dengan paprika, nanas, dan saus asam manis.", "Crisp fish with peppers, pineapple, and sweet-and-sour sauce."),
-      product("tauco-fish", "Ikan Saus Tauco", "Fish in Fermented Bean Sauce", 132000, "Ikan dimasak dengan tauco, jahe, dan paprika yang harum.", "Fish cooked with fermented bean, ginger, and fragrant peppers."),
-    ],
-  },
-  {
-    id: "soup", idName: "Hidangan Sup", enName: "Soup Dishes", group: "comfort", image: "/menu-vegetable.png", pos: "35%",
-    products: [
-      product("asparagus-soup", "Sup Asparagus Kepiting", "Crab Asparagus Soup", 68000, "Sup lembut dengan daging kepiting dan asparagus muda.", "Silky soup with sweet crab meat and tender asparagus."),
-      product("wonton-soup", "Sup Wonton", "Wonton Soup", 58000, "Wonton udang dalam kaldu bening yang ringan dan aromatik.", "Prawn wontons in a clear, light, and aromatic broth."),
-      product("corn-soup", "Sup Jagung Ayam", "Chicken Corn Soup", 52000, "Sup jagung manis dengan ayam cincang dan putih telur.", "Sweet corn soup with minced chicken and ribbons of egg white."),
-    ],
-  },
-  {
-    id: "vegetable", idName: "Hidangan Sayur", enName: "Vegetable Dishes", group: "comfort", image: "/menu-vegetable.png", pos: "15%",
-    products: [
-      product("garlic-kailan", "Kailan Bawang Putih", "Garlic Chinese Kale", 58000, "Kailan segar ditumis cepat dengan bawang putih harum.", "Fresh Chinese kale quickly wok-tossed with fragrant garlic."),
-      product("cap-cay", "Cap Cay Seafood", "Seafood Mixed Vegetables", 68000, "Sayuran warna-warni dengan udang, cumi, dan saus ringan.", "Colorful vegetables with prawn, squid, and a delicate sauce."),
-      product("mapo-tofu", "Mapo Tofu", "Mapo Tofu", 62000, "Tahu sutra dalam saus pedas gurih dengan lada Sichuan.", "Silken tofu in a savory chili sauce with Sichuan pepper."),
-    ],
-  },
-  {
-    id: "drinks", idName: "Minuman", enName: "Drinks", group: "comfort", image: "/menu-vegetable.png", pos: "5%",
-    products: [
-      product("chinese-tea", "Chinese Tea Pot", "Chinese Tea Pot", 28000, "Teh Tionghoa pilihan yang diseduh hangat untuk dinikmati bersama.", "A selected Chinese tea, warmly brewed for the table."),
-      product("lychee-tea", "Lychee Iced Tea", "Lychee Iced Tea", 32000, "Teh dingin dengan leci harum dan rasa manis yang ringan.", "Chilled tea with fragrant lychee and a light sweetness."),
-      product("plum-juice", "Jus Plum", "Chilled Plum Juice", 34000, "Minuman plum dingin dengan rasa manis-asam yang menyegarkan.", "A refreshing chilled plum drink with a bright sweet-tart finish."),
-    ],
-  },
-  {
-    id: "other", idName: "Hidangan Lainnya", enName: "Other Dishes", group: "comfort", image: "/karina-alie-hero.png", pos: "70%",
-    products: [
-      product("hotplate-tofu", "Tahu Seafood Hot Plate", "Seafood Tofu Hot Plate", 78000, "Tahu telur, udang, cumi, dan sayuran di atas hot plate.", "Egg tofu, prawn, squid, and vegetables served sizzling."),
-      product("fu-yung-hai", "Telur Fu Yung", "Fu Yung Omelette", 64000, "Telur dadar tebal berisi sayuran dan daging dengan saus klasik.", "A generous omelette with vegetables and meat in classic sauce."),
-      product("tofu-roll", "Lumpia Kulit Tahu", "Crispy Bean Curd Roll", 58000, "Kulit tahu renyah berisi udang, ayam, dan sayuran.", "Crisp bean curd rolls filled with prawn, chicken, and vegetables."),
-    ],
-  },
+  category("rice", "Hidangan Nasi", "Rice Dishes", "comfort", [
+    ["Nasi Campur", 58000, "Mixed Rice"],
+    ["Nasi Hainam", 58000, "Hainanese Rice"],
+    ["Nasi Hainam Singapore", 50000, "Singapore Hainanese Rice"],
+    ["Nasi Goreng Seafood", 50000, "Seafood Fried Rice"],
+    ["Nasi Goreng Special Komplit", 70000, "Special Fried Rice with the Works"],
+    ["Nasi Goreng Chasio Siobak", 58000, "Char Siu & Roast Pork Fried Rice"],
+    ["Nasi Goreng Ayam", 45000, "Chicken Fried Rice"],
+    ["Nasi Goreng Udang Pete", 55000, "Prawn & Petai Fried Rice"],
+    ["Nasi Goreng Nanas Seafood", 55000, "Pineapple Seafood Fried Rice"],
+    ["Nasi Goreng Ikan Asin", 40000, "Salted Fish Fried Rice"],
+    ["Nasi Capcai", 55000, "Rice with Capcai"],
+  ]),
+  category("noodle", "Kwetiaw/Mie/Bihun", "Noodles & Vermicelli", "seafood", [
+    ["Kwetiaw/Mie/Bihun Goreng Seafood", 48000, "Stir-Fried Noodles with Seafood"],
+    ["Kwetiaw/Mie/Bihun Goreng Ayam", 45000, "Stir-Fried Noodles with Chicken"],
+    ["Kwetiaw/Mie/Bihun Goreng Chasio", 50000, "Stir-Fried Noodles with Char Siu"],
+    ["Kwetiaw/Mie/Bihun Goreng Siobak", 50000, "Stir-Fried Noodles with Roast Pork"],
+    ["Kwetiaw/Mie/Bihun Goreng Terasi", 50000, "Stir-Fried Noodles with Shrimp Paste"],
+    ["Kwetiaw/Mie/Bihun Siram Seafood", 50000, "Noodles with Seafood Gravy"],
+    ["Kwetiaw/Mie/Bihun Siram Ayam", 50000, "Noodles with Chicken Gravy"],
+    ["Mie Goreng Ulang Tahun", 55000, "Stir-Fried Birthday Noodles"],
+  ]),
+  category("chicken", "Hidangan Ayam", "Chicken Dishes", "meat", [
+    ["Ayam Goreng Binjai", 75000, "Binjai Fried Chicken"],
+    ["Ayam Goreng Mentega", 75000, "Butter Fried Chicken"],
+    ["Ayam Cah Jahe Kecap", 75000, "Stir-Fried Chicken with Ginger & Soy Sauce"],
+    ["Ayam Cah Jamur", 75000, "Stir-Fried Chicken with Mushrooms"],
+    ["Ayam Kuluyuk", 75000, "Sweet & Sour Chicken"],
+    ["Ayam Cabe Ijo", 75000, "Green Chili Chicken"],
+    ["Ayam Nanking", 75000, "Nanking Chicken"],
+    ["Ayam Rica-rica", 75000, "Rica-Rica Chicken"],
+  ]),
+  category("fish", "Hidangan Ikan", "Fish Dishes", "seafood", [
+    ["Ikan Tim Ala Karina", 115000, "Karina Steamed Fish"],
+    ["Ikan Sambal Kecap", 110000, "Fish with Chili & Soy Sauce"],
+    ["Ikan Tahu Tausi", 115000, "Fish with Tofu & Fermented Black Beans"],
+    ["Ikan Telur Asin", 115000, "Salted Egg Fish"],
+    ["Ikan Asam Manis", 115000, "Sweet & Sour Fish"],
+    ["Ikan Cabe Ijo", 115000, "Green Chili Fish"],
+    ["Ikan Angsio Tahu", 115000, "Braised Fish with Tofu"],
+  ]),
+  category("shrimp", "Hidangan Udang", "Prawn Dishes", "seafood", [
+    ["Udang Tahu Tauco Pete", 100000, "Prawns with Tofu, Fermented Soybeans & Petai"],
+    ["Udang Sambal Balado Pete", 100000, "Balado Prawns with Petai"],
+    ["Udang Goreng Telur Asin", 100000, "Salted Egg Fried Prawns"],
+    ["Udang Goreng Tepung", 100000, "Battered Fried Prawns"],
+    ["Udang Goreng Mayonaise", 100000, "Fried Prawns with Mayonnaise"],
+    ["Udang Saus Padang", 100000, "Prawns in Padang Sauce"],
+  ]),
+  category("squid", "Hidangan Cumi", "Squid Dishes", "seafood", [
+    ["Cumi Tahu Tauco Pete", 85000, "Squid with Tofu, Fermented Soybeans & Petai"],
+    ["Cumi Sambal Balado Pete", 85000, "Balado Squid with Petai"],
+    ["Cumi Goreng Telur Asin", 85000, "Salted Egg Fried Squid"],
+    ["Cumi Goreng Tepung", 85000, "Battered Fried Squid"],
+    ["Cumi Goreng Mentega", 85000, "Butter Fried Squid"],
+    ["Cumi Goreng Mayonaise", 85000, "Fried Squid with Mayonnaise"],
+    ["Cumi Saus Padang", 85000, "Squid in Padang Sauce"],
+  ]),
+  category("pork", "Hidangan Babi", "Pork Dishes", "meat", [
+    ["Babi Cah Jahe Kecap", 85000, "Stir-Fried Pork with Ginger & Soy Sauce"],
+    ["Babi Rica-Rica", 85000, "Rica-Rica Pork"],
+    ["Babi Cah Jamur", 85000, "Stir-Fried Pork with Mushrooms"],
+    ["Babi Asam Manis/Kuluyuk", 85000, "Sweet & Sour Pork (Kuluyuk)"],
+    ["Chasio/ons", 80000, "Char Siu · per 100 g"],
+    ["Siobak/ons", 80000, "Roast Pork · per 100 g"],
+  ]),
+  category("frog", "Hidangan Kodok", "Frog Dishes", "meat", [
+    ["Kodok Goreng Binjai", 85000, "Binjai Fried Frog Legs"],
+    ["Kodok Goreng Mentega", 85000, "Butter Fried Frog Legs"],
+    ["Kodok Goreng Tepung", 85000, "Battered Fried Frog Legs"],
+    ["Kodok Jahe Kecap", 85000, "Frog Legs with Ginger & Soy Sauce"],
+  ]),
+  category("steak", "Aneka Bistik", "Steaks", "meat", [
+    ["Bistik Ayam", 75000, "Chicken Steak"],
+    ["Bistik Babi", 85000, "Pork Steak"],
+    ["Bistik Ikan", 85000, "Fish Steak"],
+    ["Bistik Udang", 100000, "Prawn Steak"],
+  ]),
+  category("vegetable", "Sayuran", "Vegetables", "comfort", [
+    ["Capcay Goreng Seafood", 70000, "Stir-Fried Mixed Vegetables with Seafood"],
+    ["Kangkung Terasi/Tauco", 45000, "Water Spinach with Shrimp Paste or Fermented Soybeans"],
+    ["Kangkung Polos", 40000, "Plain Water Spinach"],
+    ["Buncis Cah Terasi/Jamur", 65000, "Green Beans with Shrimp Paste or Mushrooms"],
+    ["Buncis Cah Udang", 65000, "Stir-Fried Green Beans with Prawns"],
+    ["Buncis Babi Cincang Jamur", 65000, "Green Beans with Minced Pork & Mushrooms"],
+    ["Brokoli Cah Udang", 70000, "Stir-Fried Broccoli with Prawns"],
+    ["Brokoli Cah Siobak", 70000, "Stir-Fried Broccoli with Roast Pork"],
+    ["Brokoli Cah Jamur", 60000, "Stir-Fried Broccoli with Mushrooms"],
+    ["Brokoli Cah Polos", 50000, "Plain Stir-Fried Broccoli"],
+    ["Kembang Kol Cah Ayam", 65000, "Stir-Fried Cauliflower with Chicken"],
+    ["Kembang Kol Cah Udang", 70000, "Stir-Fried Cauliflower with Prawns"],
+    ["Kailan Cah Udang", 70000, "Stir-Fried Chinese Kale with Prawns"],
+    ["Kailan Cah Siobak", 70000, "Stir-Fried Chinese Kale with Roast Pork"],
+    ["Poileng/ Po Chai", 50000, "Chinese Spinach (Po Chai)"],
+  ]),
+  category("soup", "Aneka Kuah", "Soups", "comfort", [
+    ["Kuah Sayur Asin Ikan", 85000, "Fish & Pickled Mustard Green Soup"],
+    ["Kuah Sayur Asin Siobak", 80000, "Roast Pork & Pickled Mustard Green Soup"],
+    ["Kuah Capcay", 70000, "Mixed Vegetable Soup"],
+    ["Kuah Sapo Tahu", 75000, "Claypot Tofu Soup"],
+    ["Kuah Tahu Bakso Ikan Hupio", 85000, "Tofu, Fish Ball & Fish Maw Soup"],
+    ["Sup Jagung Telur Kepiting", 65000, "Corn, Egg & Crab Soup"],
+    ["Bakut Teh Singapore", 85000, "Singapore Bak Kut Teh"],
+    ["Bakut Teh Herbal", 85000, "Herbal Bak Kut Teh"],
+  ]),
+  category("porridge", "Aneka Bubur", "Congee", "comfort", [
+    ["Bubur Ayam", 35000, "Chicken Congee"],
+    ["Bubur Ikan", 45000, "Fish Congee"],
+    ["Bubur Siobak", 45000, "Roast Pork Congee"],
+  ]),
+  category("other", "Lain-lainnya", "Other Dishes", "comfort", [
+    ["Fu yung Hai", 75000, "Egg Foo Young"],
+    ["Sapo Tahu Seafood", 75000, "Seafood Claypot Tofu"],
+    ["Mun tahu", 70000, "Mun Tofu"],
+    ["Angsio Tahu", 70000, "Braised Tofu"],
+    ["Telur Dadar", 45000, "Omelette"],
+    ["Telur Caipo", 60000, "Preserved Radish Omelette"],
+  ]),
+  category("drinks", "Minuman", "Drinks", "comfort", [
+    ["Aqua", 8000, "Aqua Mineral Water"],
+    ["Badak", 16000, "Badak"],
+    ["Teh Tawar", 5000, "Plain Tea"],
+    ["Es Teh Tawar", 6000, "Iced Plain Tea"],
+    ["Teh Manis Hangat/Dingin", 7000, "Sweet Tea · Hot or Iced"],
+    ["Liang Teh", 16000, "Liang Tea"],
+    ["Teh Kembang", 16000, "Chrysanthemum Tea"],
+    ["Jeruk Dingin/Panas", 20000, "Orange Juice · Iced or Hot"],
+    ["Markisa", 20000, "Passion Fruit"],
+    ["Kietna", 20000, "Kietna"],
+  ]),
 ];
