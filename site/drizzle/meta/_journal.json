@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1787747084839,
+      "tag": "0000_calm_millenium_guard",
+      "breakpoints": true
+    }
+  ]
+}
