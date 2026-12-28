@@ -19,10 +19,15 @@ test("All three entry points use the local JS, CSS, images and fonts", () => {
   }
   for (const page of pages) {
     const html = read(page);
-    assert.match(html, /<script[^>]+src="\/_next\/static\//);
-    assert.match(html, /href="\/_next\/static\/[^"]+\.css/);
+    assert.match(html, /<script[^>]+src="\/assets\//);
+    assert.match(html, /href="\/assets\/[^"]+\.css/);
     assert.match(html, /href="\/ka-32\.png"/);
     assert.match(html, /karina-theme/);
+    assert.equal(html.match(/id="karina-root"/g)?.length, 1);
+    assert.match(html, /<body><div id="karina-root"><(?:div|main) class="(?:restaurant|catalogue|admin-auth)"/);
+    assert.match(html, /<script type="module"[^>]+src="\/assets\//);
+    assert.doesNotMatch(html, /self\.__next_f|prerender\.tsx|server-only\//);
+    assert.match(html, /<meta name="viewport"[^>]*width=device-width/);
     assert.match(html, /karina-language/);
     for (const [, asset] of html.matchAll(/\b(?:src|href)="(\/[^"]*\.[a-z0-9]+)(?:\?[^"]*)?"/gi)) {
       assert.ok(existsSync(join(output, asset)), "Broken asset on " + page + " at " + asset);
@@ -62,5 +67,18 @@ test("Only the restaurant API is forwarded and no private data is exported", () 
     if (/\.(js|html|txt)$/.test(file)) {
       assert.doesNotMatch(read(file), /ADMIN_SESSION_SECRET|ADMIN_PASSWORD|karina_admin_session|cloudflare:workers/);
     }
+  }
+});
+
+test("Public assets used by CSS, JS and the full menu exist", () => {
+  for (const file of readdirSync(join(output,"assets"))) {
+    if (!file.endsWith(".css")) continue;
+    const css = read("assets/" + file);
+    for (const [, name] of css.matchAll(/url\(["']?(\/[^)'"]+)/g)) {
+      assert.ok(existsSync(join(output, name)), "Missing stylesheet asset " + name);
+    }
+  }
+  for (const id of ["rice","noodle","chicken","fish","shrimp","squid","pork","frog","steak","vegetable","soup","porridge","other","drinks"]) {
+    assert.ok(existsSync(join(output,"food",id+".webp")), "Missing menu image " + id);
   }
 });
