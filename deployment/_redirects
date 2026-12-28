@@ -1,0 +1,9 @@
+/menu /menu.html 200
+/admin /admin.html 200
+/api/menu https://karina-alie.wealthbyvier-7393.chatgpt.site/api/menu 200
+/api/admin/login https://karina-alie.wealthbyvier-7393.chatgpt.site/api/admin/login 200
+/api/admin/logout https://karina-alie.wealthbyvier-7393.chatgpt.site/api/admin/logout 200
+/api/admin/session https://karina-alie.wealthbyvier-7393.chatgpt.site/api/admin/session 200
+/api/admin/menu https://karina-alie.wealthbyvier-7393.chatgpt.site/api/admin/menu 200
+/api/admin/upload https://karina-alie.wealthbyvier-7393.chatgpt.site/api/admin/upload 200
+/api/media/menu/* https://karina-alie.wealthbyvier-7393.chatgpt.site/api/media/menu/:splat 200

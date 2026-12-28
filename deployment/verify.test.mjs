@@ -1,0 +1,66 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const output = join(root, "deployment", "out");
+const read = path => readFileSync(join(output, path), "utf8");
+const pages = ["index.html", "menu.html", "admin.html"];
+
+test("All three entry points use the local JS, CSS, images and fonts", () => {
+  const redirects = read("_redirects").split("\n");
+  assert.ok(redirects.includes("/menu /menu.html 200"));
+  assert.ok(redirects.includes("/admin /admin.html 200"));
+  const publicDir = join(root, "site", "public");
+  for (const asset of readdirSync(publicDir, { recursive: true })) {
+    assert.ok(existsSync(join(output, asset)), "Missing public asset " + asset);
+  }
+  for (const page of pages) {
+    const html = read(page);
+    assert.match(html, /<script[^>]+src="\/_next\/static\//);
+    assert.match(html, /href="\/_next\/static\/[^"]+\.css/);
+    assert.match(html, /href="\/ka-32\.png"/);
+    assert.match(html, /karina-theme/);
+    assert.match(html, /karina-language/);
+    for (const [, asset] of html.matchAll(/\b(?:src|href)="(\/[^"]*\.[a-z0-9]+)(?:\?[^"]*)?"/gi)) {
+      assert.ok(existsSync(join(output, asset)), "Broken asset on " + page + " at " + asset);
+    }
+  }
+});
+
+test("Restaurant navigation, ordering links and admin loading screen", () => {
+  const home = read("index.html");
+  const menu = read("menu.html");
+  assert.match(home, /data-name="Karina Alie"/);
+  assert.match(home, /href="\/menu" target="_blank"/);
+  assert.doesNotMatch(home, /href="\/?#home"/i);
+  assert.match(menu, /Cari hidangan atau kategori/);
+  assert.match(menu, /Kembali ke beranda/);
+  for (const html of [home, menu]) {
+    assert.match(html, /href="https:\/\/gofood\.co\.id\/jakarta\/restaurant\/resto-karina-alie-bandengan-utara-4858a575-4ed6-44f9-8506-11870fe65afe"/);
+    assert.match(html, /href="https:\/\/dineout\.grab\.com\/id\/id\/restaurants\/karina-alie-chinese-food-pejagalan--6-C3KTGJ4BMBVBJE"/);
+  }
+  assert.match(read("admin.html"), /Menyiapkan ruang admin/);
+});
+
+test("Only the restaurant API is forwarded and no private data is exported", () => {
+  const expected = ["/api/menu", "/api/admin/login", "/api/admin/logout", "/api/admin/session",
+    "/api/admin/menu", "/api/admin/upload", "/api/media/menu/*"];
+  const redirects = read("_redirects").trim().split("\n").map(line => line.split(/\s+/));
+  const api = redirects.filter(([source]) => source.startsWith("/api/"));
+  assert.deepEqual(api.map(rule => rule[0]).sort(), expected.sort());
+  assert.equal(redirects.length, expected.length + 2);
+  for (const [source, destination, status] of api) {
+    assert.equal(status, "200");
+    assert.equal(destination, "https://karina-alie.wealthbyvier-7393.chatgpt.site" + source.replace("*", ":splat"));
+  }
+  assert.match(read("_headers"), /X-Robots-Tag: noindex/);
+  for (const file of readdirSync(output, { recursive: true })) {
+    assert.doesNotMatch(file, /(^|\/)(api|worker|drizzle|\.openai|\.git|\.env[^/]*|node_modules)(\/|$)|\.(?:sqlite|db|pem|sql|map)$/);
+    if (/\.(js|html|txt)$/.test(file)) {
+      assert.doesNotMatch(read(file), /ADMIN_SESSION_SECRET|ADMIN_PASSWORD|karina_admin_session|cloudflare:workers/);
+    }
+  }
+});
