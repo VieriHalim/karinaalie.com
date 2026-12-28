@@ -32,10 +32,17 @@ test("Only built JS and the exact preferences script can run on the public site"
       }
     }
   }
-  assert.match(headers, /frame-ancestors 'none'/);
+  assert.doesNotMatch(headers, /\{\{/);
   for (const file of ["index.html","menu.html"]) {
     assert.match(read(file), /Powered by <a href="https:\/\/aksapura\.xyz\/"/);
   }
+});
+
+test("The admin-specific policy keeps the full script policy and prevents embedding", () => {
+  const policies = [...read("_headers").matchAll(/^  Content-Security-Policy: (.+)$/gm)].map(m => m[1]);
+  assert.equal(policies.length, 2);
+  assert.equal(policies[1], policies[0] + "; frame-ancestors 'none'");
+  assert.match(read("_headers"), /\/admin\n  X-Robots-Tag: noindex, nofollow\n  Content-Security-Policy: script-src /);
 });
 
 test("All three entry points use the local JS, CSS, images and fonts", () => {

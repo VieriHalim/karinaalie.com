@@ -125,8 +125,10 @@ try {
   }
   const digest = createHash("sha256").update(preferences).digest("base64");
   const scripts = [...Array.from(origins, origin => origin + "/assets/"), "'sha256-" + digest + "'"];
+  // Netlify uses the more specific /admin header in place of the wildcard.
+  const policy = "script-src " + scripts.join(" ") + "; base-uri 'self'; object-src 'none'";
   const headers = readFileSync(join(deployment, "_headers"), "utf8");
-  writeFileSync("static-output/_headers", headers.replace("{{APP_SCRIPTS}}", scripts.join(" ")));
+  writeFileSync("static-output/_headers", headers.replaceAll("{{APP_POLICY}}", policy));
   cpSync(join(deployment, "_redirects"), "static-output/_redirects");
   rmSync(output, { recursive: true, force: true });
   cpSync("static-output", output, { recursive: true });
