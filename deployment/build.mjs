@@ -1,6 +1,7 @@
 // Static restaurant pages for Netlify. Only mount React inside the restaurant's
-// own element, leaving the host's badge and other document-level elements alone.
+// own element, leaving other document-level elements alone.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -108,10 +109,25 @@ try {
     outDir: "static-output", cssCodeSplit: false, sourcemap: false,
     rolldownOptions: { input: entries.map(([name]) => join(staging, name + ".html")) }
   }});
-  const notFound = readFileSync("static-output/index.html", "utf8");
-  const title = notFound.match(/<title>([^<]+)<\/title>/)?.[1] || "Karina Alie";
+  const homeHTML = readFileSync("static-output/index.html", "utf8");
+  const title = homeHTML.match(/<title>([^<]+)<\/title>/)?.[1] || "Karina Alie";
   writeFileSync("static-output/404.html", '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 • ' + title + '</title></head><body style="text-align:center;background:#fcf6eb;color:#591016;padding:18vh 1rem"><img width="72" src="/ka-192.png" alt="Karina Alie"><h1>Halaman tidak ditemukan</h1><a href="/">Kembali ke beranda</a> · <a href="/menu">Lihat menu</a></body></html>');
-  for (const file of ["_headers", "_redirects"]) cpSync(join(deployment, file), join("static-output", file));
+  // Allow JavaScript only from the compiled assets, not other same-origin
+  // routes (uploads, API responses or host-injected widgets). Keep the small
+  // preferences script synchronous so the first paint uses the correct theme.
+  const origins = new Set(["https://karina-alie.netlify.app"]);
+  for (const url of [process.env.URL, process.env.DEPLOY_URL, process.env.DEPLOY_PRIME_URL]) {
+    if (url && new URL(url).protocol === "https:") origins.add(new URL(url).origin);
+  }
+  const preferences = homeHTML.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  if (!preferences?.includes("karina-theme") || !preferences.includes("karina-language")) {
+    throw new Error("Check the preferences script before publishing");
+  }
+  const digest = createHash("sha256").update(preferences).digest("base64");
+  const scripts = [...Array.from(origins, origin => origin + "/assets/"), "'sha256-" + digest + "'"];
+  const headers = readFileSync(join(deployment, "_headers"), "utf8");
+  writeFileSync("static-output/_headers", headers.replace("{{APP_SCRIPTS}}", scripts.join(" ")));
+  cpSync(join(deployment, "_redirects"), "static-output/_redirects");
   rmSync(output, { recursive: true, force: true });
   cpSync("static-output", output, { recursive: true });
 } finally {

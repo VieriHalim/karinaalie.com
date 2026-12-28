@@ -24,6 +24,8 @@ Impor repositori `VieriHalim/karinaalie.com` melalui GitHub dengan branch produk
 
 File `_redirects` meneruskan permintaan menu, unggahan, dan sesi ke alamat HTTPS situs asal. Pertahankan aturan ini selama memakai penyimpanan yang sama. Jangan menambahkan aturan global yang mengirim semua rute ke beranda.
 
+Saat build, `build.mjs` mengisi kebijakan keamanan konten di `_headers`. Peramban hanya menjalankan JavaScript dari direktori `/assets/` milik rilis ini dan skrip awal tema serta bahasa yang cocok dengan hash SHA-256. Widget tambahan dari layanan hosting tidak akan tampil. Jika alamat utama berubah, jalankan build baru agar alamat tersebut masuk dalam daftar sumber yang diizinkan. Periksa juga alamat alias sebelum mengaktifkannya.
+
 ## Verifikasi setelah deploy
 
 - Buka beranda dan `/menu?kategori=shrimp` langsung. Coba pencarian, harga, foto, tombol kembali, bahasa, tema, GoFood, dan Grab.

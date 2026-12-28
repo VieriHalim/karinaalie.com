@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -8,6 +9,34 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const output = join(root, "deployment", "out");
 const read = path => readFileSync(join(output, path), "utf8");
 const pages = ["index.html", "menu.html", "admin.html"];
+
+test("Only built JS and the exact preferences script can run on the public site", () => {
+  const headers = read("_headers");
+  const rule = headers.split("/admin\n")[0].match(/Content-Security-Policy: script-src ([^;\n]+)/);
+  assert.ok(rule, "Missing global script policy");
+  const sources = rule[1].split(/\s+/);
+  assert.ok(sources.includes("https://karina-alie.netlify.app/assets/"));
+  const approved = sources.pop();
+  for (const source of sources) assert.match(source, /^https:\/\/[a-z0-9.-]+\/assets\/$/);
+  for (const file of [...pages, "404.html"]) {
+    const scripts = [...read(file).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+    assert.equal(scripts.length, file === "404.html" ? 0 : 2);
+    for (const [, attrs, body] of scripts) {
+      if (attrs.includes("src=")) {
+        assert.match(attrs, /src="\/assets\/[\w.-]+\.js"/);
+        assert.equal(body, "");
+      } else {
+        assert.match(body, /karina-theme/);
+        assert.match(body, /karina-language/);
+        assert.equal(approved, "'sha256-" + createHash("sha256").update(body).digest("base64") + "'");
+      }
+    }
+  }
+  assert.match(headers, /frame-ancestors 'none'/);
+  for (const file of ["index.html","menu.html"]) {
+    assert.match(read(file), /Powered by <a href="https:\/\/aksapura\.xyz\/"/);
+  }
+});
 
 test("All three entry points use the local JS, CSS, images and fonts", () => {
   const redirects = read("_redirects").split("\n");
